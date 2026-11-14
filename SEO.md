@@ -32,13 +32,13 @@ Répartition par page :
 
 ## À faire par le client ou le prestataire
 
-1. **Adresse du site.** Sur Render, ajouter la variable `SITE_URL` avec l’adresse définitive (par exemple `https://www.cams-ci.com`), puis redéployer. Sans elle, le site se déclare sur `https://cams.onrender.com`. Un nom de domaine propre est fortement conseillé pour le référencement. Si un domaine est acheté, rediriger la version sans « www » vers la version avec « www » (ou l’inverse) depuis le fournisseur du domaine.
-2. **Google Search Console** :
-   1. Aller sur search.google.com/search-console et ajouter le site.
-   2. Choisir la méthode « Balise HTML », copier seulement le code entre les guillemets de `content="…"`.
-   3. Le mettre dans la variable `GOOGLE_SITE_VERIFICATION` sur Render, redéployer, puis cliquer sur « Valider ».
-   4. Dans « Sitemaps », envoyer `sitemap.xml`.
-   5. Dans « Inspection de l’URL », demander l’indexation de l’accueil, de `/equipe` et de `/mediatheque`.
+1. **Adresse du site** : fait. `SITE_URL` = `https://cams.ci` sur Render ; `www.cams.ci` redirige vers `cams.ci`.
+2. **Google Search Console** : fait le 12/11/2026.
+   - Propriété « Domaine » `cams.ci`, validée par un enregistrement TXT dans le DNS Netlify. Ne pas supprimer cet enregistrement.
+   - `https://cams.ci/sitemap.xml` envoyé (3 pages).
+   - L’accueil est déjà indexé ; l’indexation de `/equipe` et `/mediatheque` a été demandée.
+   - À faire : ajouter le compte du cabinet comme propriétaire (Paramètres → Utilisateurs et autorisations).
+   - La méthode par balise HTML (`GOOGLE_SITE_VERIFICATION`) reste possible mais n’est plus nécessaire.
 3. **Google Business Profile** (le plus important pour les recherches locales) :
    1. Créer la fiche sur business.google.com avec exactement le même nom, téléphone et site que sur le site.
    2. Catégorie suggérée : « Consultant » ou « Service social ».

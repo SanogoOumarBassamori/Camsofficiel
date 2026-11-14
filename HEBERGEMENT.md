@@ -1,6 +1,6 @@
-# Mise en ligne gratuite : Netlify + Supabase + cams.ci
+# Mise en ligne : Render + Supabase + cams.ci
 
-- **Netlify** fait tourner le site, gratuitement et avec le domaine cams.ci.
+- **Render** (offre Starter, environ 7 $/mois) fait tourner le site, sans badge et avec le domaine cams.ci. Netlify gratuit affichait un badge, et Render gratuit refuse les domaines personnalisés.
 - **Supabase** garde ce que le tableau de bord modifie : contenus, demandes, photos et PDF.
 - Une mise à jour du site n’efface donc plus rien.
 - Sans les variables Supabase (essais en local), le site range tout dans le dossier `data/`, comme avant.
@@ -43,29 +43,28 @@ Puis, à la racine du projet : `node --env-file=.env.local scripts/vers-supabase
 
 Le script copie les contenus, les demandes et les fichiers du dossier `data/`. À partir de là, `npm run dev` lit et écrit aussi dans Supabase : ce qui est modifié en local se voit en ligne.
 
-## 3. Netlify
+## 3. Render
 
-1. Sur app.netlify.com : **Add new project → Import an existing project → GitHub → Camsofficiel**. Les réglages sont lus dans `netlify.toml`.
-2. Avant le premier déploiement, dans **Environment variables**, ajouter :
+1. Sur render.com, ouvrir le service `cams` déjà créé (sinon **New → Blueprint → Camsofficiel**, qui lit `render.yaml`) et, dans **Settings → Instance Type**, choisir **Starter**.
+2. Dans **Environment**, vérifier `SITE_URL` = `https://cams.ci`, `ADMIN_USER` = `cams`, `SESSION_SECRET` et `NODE_VERSION` = `22`, puis coller directement dans Render les valeurs secrètes :
    - `SUPABASE_URL` et `SUPABASE_SECRET_KEY` (les mêmes qu’en local) ;
-   - `ADMIN_USER` = `cams` et `ADMIN_PASSWORD` = le mot de passe du tableau de bord ;
-   - `SESSION_SECRET` = une suite aléatoire d’au moins 32 caractères ;
-   - `SITE_URL` = `https://cams.ci` ;
+   - `ADMIN_PASSWORD` = le mot de passe du tableau de bord ;
    - `GOOGLE_SCRIPT_URL` = l’adresse `/exec` du script Google (voir EMAIL_SETUP.md).
-3. Lancer le déploiement. Chaque envoi sur GitHub redéploie ensuite le site.
+3. **Manual Deploy → Deploy latest commit**. Chaque envoi sur GitHub redéploie ensuite le site.
 
-Une petite tâche quotidienne (`netlify/functions/reveil-supabase.mjs`) lit Supabase une fois par jour : sans elle, l’offre gratuite se met en pause après 7 jours sans visite.
+Une petite tâche GitHub quotidienne (`.github/workflows/reveil-supabase.yml`) ouvre l’accueil du site, ce qui lit Supabase : sans elle, l’offre gratuite de Supabase se met en pause après 7 jours sans visite. Si GitHub la suspend après 60 jours sans envoi sur le dépôt, la réactiver dans l’onglet **Actions**.
 
-## 4. Brancher cams.ci
+## 4. Brancher cams.ci (le DNS reste chez Netlify)
 
-1. Netlify → **Domain management → Add a domain** → `cams.ci`. Netlify propose aussi `www.cams.ci`.
-2. Chez Safaricloud, dans la zone DNS du domaine, créer :
-   - un enregistrement **A** pour `cams.ci` vers `75.2.60.5` ;
-   - un enregistrement **CNAME** pour `www` vers l’adresse `….netlify.app` du site.
-3. Attendre la propagation (de quelques minutes à 24 h). Netlify active ensuite le HTTPS tout seul.
+Les serveurs DNS de cams.ci sont ceux de Netlify : on garde cette zone DNS (gratuite, sans badge, elle contient l’enregistrement TXT de Google Search Console). Seul le site quitte Netlify.
 
-## Limites de l’offre gratuite
+1. Render → service `cams` → **Settings → Custom Domains → Add** → `cams.ci`. Render ajoute aussi `www.cams.ci` et le redirige vers `cams.ci`.
+2. Netlify → ancien site → **Domain management** : retirer `cams.ci` et `www.cams.ci` du site.
+3. Netlify → **Domains → cams.ci** (zone DNS) : ajouter un enregistrement **A** `cams.ci` vers l’adresse IP indiquée par Render (`216.24.57.1`) et un **CNAME** `www` vers l’adresse `….onrender.com` du service. Ne toucher à aucun autre enregistrement.
+4. Render → **Verify** : le HTTPS s’active tout seul. Quand `https://cams.ci` s’affiche sans badge, supprimer l’ancien site sur Netlify (**Project configuration → Delete project**), mais jamais la zone DNS `cams.ci`.
 
-- **Netlify** : un quota mensuel de crédits. Chaque déploiement en consomme : mieux vaut regrouper les modifications avant d’envoyer sur GitHub. Si le quota est épuisé, le site est suspendu jusqu’au mois suivant.
-- **Supabase** : 500 Mo de données et 1 Go de fichiers, largement assez pour ce site.
-- Photos et PDF : 4 Mo au plus par fichier (limite d’envoi de Netlify).
+## Limites
+
+- **Render Starter** : site toujours allumé (pas de mise en veille), 512 Mo de mémoire, assez pour ce site.
+- **Supabase** (gratuit) : 500 Mo de données et 1 Go de fichiers, largement assez pour ce site.
+- Photos et PDF : 4 Mo au plus par fichier.

@@ -155,7 +155,7 @@ export function writeAdmin(value: { hash?: string; version: number }) {
   return serial(() => writeJson("admin.json", value));
 }
 
-// Netlify refuse les envois de plus de 6 Mo environ (encodage compris) : 4 Mo laisse une marge sûre.
+// 4 Mo par fichier : des envois rapides et le stockage gratuit de Supabase préservé.
 const maxUpload = 4 * 1024 * 1024;
 
 // Les photos sont réencodées : taille réduite, métadonnées (lieu, appareil) retirées.

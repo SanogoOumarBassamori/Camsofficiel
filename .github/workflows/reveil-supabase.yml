@@ -1,0 +1,12 @@
+# L'offre gratuite de Supabase se met en pause après 7 jours sans activité et les tâches planifiées Render sont payantes :
+# GitHub ouvre l'accueil une fois par jour, ce qui lit Supabase.
+name: Réveil Supabase
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 30 -m 120 -o /dev/null https://cams.ci/

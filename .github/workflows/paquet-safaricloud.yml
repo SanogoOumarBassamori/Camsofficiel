@@ -1,0 +1,36 @@
+# Compile le site sur Linux (comme le serveur SafariCloud) et fournit un zip prêt à envoyer dans cPanel.
+# Onglet Actions → « Paquet SafariCloud » → dernière exécution → Artifacts → cams-safaricloud. Voir SAFARICLOUD.md.
+name: Paquet SafariCloud
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  paquet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # robots.txt et sitemap.xml sont figés à la compilation : ils doivent connaître l'adresse définitive.
+      - run: npm run build
+        env:
+          SITE_URL: https://cams.ci
+      # Le tout dans un dossier « site » : cPanel interdit un dossier node_modules à la racine de l'application.
+      # sharp (réduction des photos) est recopié en entier pour ne perdre aucune de ses bibliothèques Linux.
+      - run: |
+          mv .next/standalone site
+          cp -r public site/public
+          cp -r .next/static site/.next/static
+          mkdir -p site/node_modules/@img
+          cp -r node_modules/sharp site/node_modules/
+          cp -r node_modules/@img/. site/node_modules/@img/
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cams-safaricloud
+          path: site
+          include-hidden-files: true
+          retention-days: 30

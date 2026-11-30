@@ -1,5 +1,7 @@
 # Mise en ligne : Render + Supabase + cams.ci
 
+Pour passer chez SafariCloud (site et e-mails @cams.ci) : voir [SAFARICLOUD.md](SAFARICLOUD.md).
+
 - **Render** (offre Starter, environ 7 $/mois) fait tourner le site, sans badge et avec le domaine cams.ci. Netlify gratuit affichait un badge, et Render gratuit refuse les domaines personnalisés.
 - **Supabase** garde ce que le tableau de bord modifie : contenus, demandes, photos et PDF.
 - Une mise à jour du site n’efface donc plus rien.

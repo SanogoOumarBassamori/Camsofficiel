@@ -19,6 +19,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Paquet autonome (dossier .next/standalone) que GitHub prépare pour SafariCloud : voir SAFARICLOUD.md.
+  output: "standalone",
   allowedDevOrigins: ["192.168.1.81"],
   // Photos et PDF envoyés depuis le tableau de bord (10 Mo au plus, plus la marge du formulaire).
   experimental: { serverActions: { bodySizeLimit: "12mb" } },

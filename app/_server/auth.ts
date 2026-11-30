@@ -75,9 +75,10 @@ export async function closeSession() {
   (await cookies()).delete(COOKIE);
 }
 
+// Le cookie est lu avant tout : sans cela, une compilation sans variables (GitHub) fige /admin en redirection pour tout le monde.
 export async function isAdmin() {
-  if (!authConfigured()) return false;
   const [expires, version, signature] = ((await cookies()).get(COOKIE)?.value ?? "").split(".");
+  if (!authConfigured()) return false;
   if (!signature || !sameText(signature, sign(`${expires}.${version}`)) || Number(expires) < Date.now()) return false;
   return Number(version) === (await readAdmin()).version;
 }

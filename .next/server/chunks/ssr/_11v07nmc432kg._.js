@@ -1,0 +1,3 @@
+module.exports=[29784,a=>{"use strict";var b=a.i(87924),c=a.i(35112);a.s(["Confirm",0,function({children:a,message:d,className:e="admin-danger"}){let{pending:f}=(0,c.useFormStatus)();return(0,b.jsx)("button",{type:"submit",className:e,disabled:f,onClick:a=>{confirm(d)||a.preventDefault()},children:a})},"Submit",0,function({children:a,pendingText:d="Enregistrement…",className:e}){let{pending:f}=(0,c.useFormStatus)();return(0,b.jsx)("button",{type:"submit",className:e,disabled:f,children:f?d:a})}])},33354,(a,b,c)=>{"use strict";c._=function(a){return a&&a.__esModule?a:{default:a}}}];
+
+//# sourceMappingURL=_11v07nmc432kg._.js.map

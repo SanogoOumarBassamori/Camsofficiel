@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "functions": {
+    "/admin/session": {},
+    "/api/contact": {},
+    "/media/[file]": {}
+  }
+}

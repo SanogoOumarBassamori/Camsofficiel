@@ -1,0 +1,28 @@
+# Hébergement Render (voir HEBERGEMENT.md) : Render → New → Blueprint lit ce fichier.
+services:
+  - type: web
+    name: cams
+    runtime: node
+    # Offre payante : l'offre gratuite refuse le domaine cams.ci et met le site en veille.
+    plan: starter
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SITE_URL
+        value: https://cams.ci
+      - key: ADMIN_USER
+        value: cams
+      - key: SESSION_SECRET
+        generateValue: true
+      # Valeurs secrètes : Render les demande à la création, elles ne vont jamais dans le code.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GOOGLE_SCRIPT_URL
+        sync: false

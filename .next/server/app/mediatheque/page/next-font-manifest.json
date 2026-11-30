@@ -1,0 +1,12 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/app/mediatheque/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/f462257512209772-s.p.39pl-v7c3qrze.woff2",
+      "static/media/9d036f80216c14ee-s.p.3u4lli0-axodc.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

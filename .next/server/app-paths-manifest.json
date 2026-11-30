@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/admin/connexion/page": "app/admin/connexion/page.js",
+  "/admin/page": "app/admin/page.js",
+  "/admin/session/route": "app/admin/session/route.js",
+  "/api/contact/route": "app/api/contact/route.js",
+  "/equipe/page": "app/equipe/page.js",
+  "/icon.png/route": "app/icon.png/route.js",
+  "/media/[file]/route": "app/media/[file]/route.js",
+  "/mediatheque/page": "app/mediatheque/page.js",
+  "/page": "app/page.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js"
+}

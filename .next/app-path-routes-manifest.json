@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/admin/connexion/page": "/admin/connexion",
+  "/admin/page": "/admin",
+  "/admin/session/route": "/admin/session",
+  "/api/contact/route": "/api/contact",
+  "/equipe/page": "/equipe",
+  "/icon.png/route": "/icon.png",
+  "/media/[file]/route": "/media/[file]",
+  "/mediatheque/page": "/mediatheque",
+  "/page": "/",
+  "/robots.txt/route": "/robots.txt",
+  "/sitemap.xml/route": "/sitemap.xml"
+}

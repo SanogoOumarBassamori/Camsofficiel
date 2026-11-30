@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   paquet:
     runs-on: ubuntu-latest
@@ -34,3 +36,16 @@ jobs:
           path: site
           include-hidden-files: true
           retention-days: 30
+      # Même paquet publié sur la branche paquet-safaricloud : cPanel → Git Version Control → Update from Remote.
+      # cp -L remplace les liens symboliques par de vrais fichiers, que le serveur sait relire.
+      - run: |
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch paquet-safaricloud "$REPO" paquet || { git init -q -b paquet-safaricloud paquet && git -C paquet remote add origin "$REPO"; }
+          find paquet -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -rL site/. paquet/
+          cd paquet
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "Paquet ${GITHUB_SHA::7}" || exit 0
+          git push -q origin paquet-safaricloud

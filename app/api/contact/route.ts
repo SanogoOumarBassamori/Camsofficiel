@@ -1,7 +1,33 @@
+import { spawn } from "node:child_process";
 import { addRequest, waNumber } from "../../_server/store";
 import { appointment } from "../../site-config";
 
 export const runtime = "nodejs";
+
+// Envoi par le serveur e-mail de l’hébergeur (SafariCloud) : la boîte MAIL_TO est sur le même serveur, ni mot de passe ni service externe.
+// Les champs arrivent déjà sans saut de ligne (voir field), donc rien ne peut s’insérer dans les en-têtes.
+function sendLocalMail(to: string, subject: string, replyTo: string, text: string, html: string) {
+  const b64 = (value: string) => Buffer.from(value, "utf8").toString("base64").replace(/.{76}/g, "$&\n");
+  const boundary = `cams-${Date.now().toString(36)}`;
+  const message = [
+    `From: Site CAMS <${to}>`,
+    `To: ${to}`,
+    ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
+    `Subject: =?UTF-8?B?${Buffer.from(subject, "utf8").toString("base64")}?=`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(text),
+    `--${boundary}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(html),
+    `--${boundary}--`, "",
+  ].join("\n");
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn("/usr/sbin/sendmail", ["-t", "-i", "-f", to], { timeout: 15_000 });
+    child.on("error", reject);
+    child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`sendmail exit ${code}`))));
+    child.stdin.end(message);
+  });
+}
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 // Garde-fou global : l’adresse IP vient d’un en-tête falsifiable ; on plafonne aussi le total toutes adresses confondues.
@@ -127,9 +153,11 @@ export async function POST(request: Request) {
     if (channel === "whatsapp") return json({ error: "Demande non enregistrée." }, 500);
   }
   // Adresse du script Google (voir EMAIL_SETUP.md) : c’est le compte Gmail du cabinet qui envoie l’e-mail.
+  // Chez SafariCloud, MAIL_TO (contact@cams.ci) passe avant le script Google.
   const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
-  if (channel === "whatsapp" || (saved && !scriptUrl)) return json({ ok: true });
-  if (!scriptUrl) return json({ error: "La demande n’a pas pu être transmise. Utilisez WhatsApp." }, 503);
+  const mailTo = process.env.MAIL_TO;
+  if (channel === "whatsapp" || (saved && !scriptUrl && !mailTo)) return json({ ok: true });
+  if (!scriptUrl && !mailTo) return json({ error: "La demande n’a pas pu être transmise. Utilisez WhatsApp." }, 503);
 
   const text = ["Nouvelle demande de rendez-vous reçue depuis le site CAMS.", "", ...rows.map(([k, v]) => `${k} : ${v}`)].join("\n");
   const whatsappLink = `https://wa.me/${waNumber(phone)}`;
@@ -141,6 +169,17 @@ export async function POST(request: Request) {
 <a href="${escapeHtml(whatsappLink)}" style="background:#25d366;color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Répondre sur WhatsApp</a></p>
 </div>`;
 
+  if (mailTo) {
+    try {
+      await sendLocalMail(mailTo, `Rendez-vous : ${name} — ${topic}`, email, text, html);
+      return json({ ok: true });
+    } catch (error) {
+      console.error("CAMS contact email could not be sent by the server", error instanceof Error ? error.message : "Unknown error");
+      if (saved) return json({ ok: true });
+      return json({ error: "L’e-mail n’a pas pu être envoyé. Réessayez ou utilisez WhatsApp." }, 502);
+    }
+  }
+  if (!scriptUrl) return json({ ok: true });
   try {
     const response = await fetch(scriptUrl, {
       method: "POST",

@@ -1,5 +1,7 @@
 # Recevoir les demandes du formulaire sur Gmail
 
+**Chez SafariCloud (depuis le 30/11/2026)** : la variable `MAIL_TO` = `contact@cams.ci` de l’application Node.js suffit. Le site remet l’e-mail au serveur e-mail de SafariCloud, qui le dépose dans la boîte contact@cams.ci (webmail : https://cams.ci/webmail). Sans `MAIL_TO`, le script Google ci-dessous reste utilisé.
+
 Le formulaire enregistre chaque demande dans le tableau de bord, puis la transmet à un petit script Google. Ce script, créé dans le compte `cams.social26@gmail.com`, envoie l’e-mail depuis ce même compte. Il n’y a ni service payant ni clé d’API.
 
 L’envoi passe par une adresse web Google (HTTPS) et non par le port e-mail du serveur. Il fonctionne donc aussi chez les hébergeurs qui bloquent l’envoi d’e-mails (offre gratuite de Render, beaucoup d’hébergements cPanel).

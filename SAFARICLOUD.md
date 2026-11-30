@@ -51,4 +51,5 @@ Quand `https://cams.ci` s’affiche avec le cadenas et que le formulaire envoie 
 
 ## Mettre à jour le site ensuite
 
-Après un envoi sur GitHub, attendre que **Paquet SafariCloud** soit vert (2 à 3 minutes), télécharger le nouveau zip, puis dans le Gestionnaire de fichiers : supprimer le dossier `cams/site`, le recréer, y envoyer et extraire le zip, et cliquer sur **Restart** dans Setup Node.js App. Les contenus du tableau de bord ne bougent pas (ils sont dans Supabase).
+En place depuis le 30/11/2026 : `cams/site` est un clone Git de la branche `paquet-safaricloud` (compte cPanel `aafsxqve`, serveur host.bm.fsn01.safaricloud.net, IP 159.69.137.242).
+Après un envoi sur GitHub, attendre que **Paquet SafariCloud** soit vert (2 à 3 minutes), puis cPanel → **Git Version Control** → site-cams → Gérer → **Pull or Deploy** → **Update from Remote**, et **Redémarrer** dans Setup Node.js App. Les contenus du tableau de bord ne bougent pas (ils sont dans Supabase).
